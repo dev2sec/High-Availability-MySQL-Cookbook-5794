@@ -1,0 +1,50 @@
+install
+url --url http://path/to/DVD/files/
+lang en_US.UTF-8
+keyboard uk
+network --device eth0 --bootproto static --ip 0.0.0.0 --netmask
+255.255.255.0 --gateway 0.0.0.0 --nameserver 8.8.8.8 --hostname nodex
+# If you know the secure password (from /etc/shadow), use
+# rootpw –iscrypted $1$....
+240
+rootpw changeme
+firewall --disabled
+authconfig --enableshadow --enablemd5
+selinux --disabled
+timezone --utc Europe/London
+bootloader --location=mbr --driveorder=sda
+# Here, we use /dev/sda to produce a single volume group
+# (plus a small /boot partition)
+# In this PV, we add a single Volume Group, "dataVol"
+# On this VG we create LVs for /, /var/log, /home, /var/lib/mysql and
+/tmp
+clearpart --all --drives=sda
+part /boot --fstype ext3 --size=100 --ondisk=sda --asprimary
+part local --size=20000 --grow --ondisk=sda
+part swap --size=500 --ondisk=sda --asprimary
+volgroup dataVol --pesize=32768 local
+logvol / --fstype ext3 --name=root --vgname=dataVol --size=8000
+logvol /var/log --fstype ext3 --name=log --vgname=dataVol --size=2000
+logvol /var/lib/mysql --fstype ext3 --name=mysql --vgname=dataVol --
+size=10000
+logvol /tmp --fstype ext3 --name=tmp --vgname=dataVol --size=2000
+logvol /home --fstype ext3 --name=home --vgname=dataVol --size=1000
+# Packages that are used in many recipes in this book
+%packages
+@editors
+@text-internet@core
+@base
+device-mapper-multipath
+vim-enhanced
+screen
+ntp
+lynx
+iscsi-initiator-utils
+# If you are using the packaged version of MySQL
+# (NB not for MySQL Cluster)
+mysql-server
+# Install the EPEL repo
+# This is used to install some of the packages required for Chapter 5
+(MMM)
+# rpm --nosignature -Uvh http://download.fedora.redhat.com/pub/epel/5/
+i386/epel-release-5-3.noarch.rpm
